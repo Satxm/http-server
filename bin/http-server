@@ -2,14 +2,14 @@
 
 'use strict';
 
-var chalk     = require('chalk'),
-    os         = require('os'),
-    httpServer = require('../lib/http-server'),
-    portfinder = require('portfinder'),
-    opener     = require('opener'),
+var chalk = require('chalk'),
+  os = require('os'),
+  httpServer = require('../lib/http-server'),
+  portfinder = require('portfinder'),
+  opener = require('opener'),
 
-    fs         = require('fs'),
-    url        = require('url');
+  fs = require('fs'),
+  url = require('url');
 var argv = require('minimist')(process.argv.slice(2), {
   alias: {
     tls: 'ssl',
@@ -37,9 +37,7 @@ if (argv.h || argv.help) {
     '  -s --silent  Suppress log messages from output',
     '  --cors[=headers]   Enable CORS via the "Access-Control-Allow-Origin" header',
     '                     Optionally provide CORS headers list separated by commas',
-    '  -H',
-    '  --header',
-    '               Add an extra response header (can be used several times)',
+    '  -H --header  Add an extra response header (can be used several times)',
     '  -o [path]    Open browser window after starting the server.',
     '               Optionally provide a URL path to open the browser window to.',
     '  -c           Cache time (max-age) in seconds [3600], e.g. -c10 for 10 seconds.',
@@ -71,15 +69,15 @@ if (argv.h || argv.help) {
 }
 
 var port = argv.p || argv.port || parseInt(process.env.PORT, 10),
-    host = argv.a || '::',
-    tls = argv.S || argv.tls,
-    sslPassphrase = process.env.NODE_HTTP_SERVER_SSL_PASSPHRASE,
-    proxy = argv.P || argv.proxy,
-    proxyOptions = argv['proxy-options'],
-    utc = argv.U || argv.utc,
-    version = argv.v || argv.version,
-    baseDir = argv['base-dir'],
-    logger;
+  host = argv.a || '::',
+  tls = argv.S || argv.tls,
+  sslPassphrase = process.env.NODE_HTTP_SERVER_SSL_PASSPHRASE,
+  proxy = argv.P || argv.proxy,
+  proxyOptions = argv['proxy-options'],
+  utc = argv.U || argv.utc,
+  version = argv.v || argv.version,
+  baseDir = argv['base-dir'],
+  logger;
 
 var proxyOptionsBooleanProps = [
   'ws', 'xfwd', 'secure', 'toProxy', 'prependPath', 'ignorePath', 'changeOrigin',
@@ -98,10 +96,12 @@ if (!argv.s && !argv.silent) {
   logger = {
     info: console.log,
     request: function (req, res, error) {
-      var date = utc ? new Date().toUTCString() : new Date();
+      var options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', };
+      var utcoptions = { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', };
+      var date = utc ? new Date().toLocaleString(navigator.language, utcoptions) : new Date().toLocaleString(navigator.language, options);
       var ip = argv['log-ip']
-          ? req.headers['x-forwarded-for'] || '' +  req.connection.remoteAddress
-          : '';
+        ? req.headers['x-forwarded-for'] || '' + req.connection.remoteAddress
+        : '';
       if (error) {
         logger.info(
           '[%s] %s "%s %s" Error (%s): "%s"',
@@ -121,8 +121,8 @@ if (!argv.s && !argv.silent) {
 }
 else if (chalk) {
   logger = {
-    info: function () {},
-    request: function () {}
+    info: function () { },
+    request: function () { }
   };
 }
 
@@ -248,7 +248,7 @@ function listen(port) {
     ].join('\n'));
 
     if (options.headers) {
-      logger.info(chalk.yellow('Additional Headers:'));
+      logger.info(chalk.yellow('\nAdditional Headers:'));
       for (let k in options.headers) {
         let v = options.headers[k];
         logger.info(chalk.yellow(`\t${k}:`) + chalk.cyan(` ${v}`));
@@ -257,8 +257,7 @@ function listen(port) {
 
     logger.info(chalk.yellow('\nAvailable on:'));
 
-
-    if (argv.a && (host !== '::' || host !== '0.0.0.0')) {
+    if (argv.a && host !== '::' && host !== '0.0.0.0') {
       logger.info(`  ${protocol}${host}:${chalk.green(port.toString())}${path}`);
     } else {
       Object.keys(ifaces).forEach(function (dev) {
@@ -266,8 +265,8 @@ function listen(port) {
           if (details.family === 'IPv4') {
             logger.info(('  ' + protocol + details.address + ':' + chalk.green(port.toString()) + path));
           }
-          if (details.family === 'IPv6' && !details.address.startsWith("fe80") ) { // Ignoring Ipv6-Link Local addresses
-            logger.info(('  ' + protocol + details.address + ':' + chalk.green(port.toString())));
+          if (details.family === 'IPv6' && !details.address.startsWith("fe80") && !details.address.startsWith("::")) {
+            logger.info(('  ' + protocol + '[' + details.address + ']:' + chalk.green(port.toString()) + path));
           }
         });
       });
@@ -282,10 +281,10 @@ function listen(port) {
       }
     }
 
-    logger.info('Hit CTRL-C to stop the server');
+    logger.info('\nHit CTRL-C to stop the server');
     if (argv.o) {
       let openHost = host
-      if ('::' === host || '0.0.0.0'===host){
+      if (host === '::' || host === '0.0.0.0') {
         openHost = '127.0.0.1'
       }
       let openUrl = `${protocol}${openHost}:${port}`;
