@@ -18,9 +18,7 @@
     "server"
   ],
   "scripts": {
-    "start": "node ./bin/http-server",
-    "test": "tap --reporter=terse --allow-incomplete-coverage test/*.test.js",
-    "test-watch": "tap --reporter=terse --allow-incomplete-coverage --watch test/*.test.js"
+    "start": "node ./bin/http-server"
   },
   "files": [
     "lib",
@@ -88,6 +86,7 @@
     "basic-auth": "^2.0.1",
     "chalk": "^4.1.2",
     "corser": "^2.0.1",
+    "formidable": "^3.5.4",
     "he": "^1.2.0",
     "html-encoding-sniffer": "^3.0.0",
     "http-proxy": "^1.18.1",
